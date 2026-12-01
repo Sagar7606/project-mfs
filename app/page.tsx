@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { CinematicImage } from "./components/cinematic-image";
 import { CreatorDiscovery } from "./components/creator-discovery";
-import { CreatorFeed } from "./components/creator-feed";
 import { CreatorSavedPosts } from "./components/creator-saved-posts";
+import { DemoFollowingFeed } from "./components/demo-following-feed";
+import { DemoModeControls } from "./components/demo-mode-controls";
 import { Logo } from "./components/logo";
 import { MovieDiscovery } from "./components/movie-discovery";
 import { ThemeToggle } from "./components/theme-toggle";
@@ -223,6 +224,12 @@ export default function Home() {
           <div className="flex items-center gap-3">
             <ThemeToggle />
             <Link
+              href="/following"
+              className="hidden border-b border-border-strong py-2 text-[11px] text-foreground transition hover:border-accent-hover hover:text-accent-foreground sm:block"
+            >
+              Following
+            </Link>
+            <Link
               href="/creators/studio"
               className="hidden items-center gap-2 border-b border-border-strong py-2 text-[11px] text-foreground transition hover:border-accent-hover hover:text-accent-foreground sm:flex"
             >
@@ -236,6 +243,7 @@ export default function Home() {
             >
               <Icon name="plus" size={19} />
             </Link>
+            <DemoModeControls />
           </div>
         </div>
 
@@ -258,6 +266,12 @@ export default function Home() {
               {item.label}
             </button>
           ))}
+          <Link
+            href="/following"
+            className="shrink-0 text-muted transition hover:text-accent-foreground"
+          >
+            Following
+          </Link>
         </nav>
 
       </header>
@@ -362,7 +376,7 @@ export default function Home() {
                 id="collaborate"
                 className="group inline-flex items-center gap-3 justify-self-start border-b border-border pb-2 text-xs text-foreground transition hover:border-accent-hover md:justify-self-end"
               >
-                Start a conversation
+                Creator Studio preview
                 <Icon
                   name="plus"
                   size={15}
@@ -371,7 +385,7 @@ export default function Home() {
               </Link>
             </div>
 
-            <CreatorFeed />
+            <DemoFollowingFeed compact />
           </div>
         </section>
 

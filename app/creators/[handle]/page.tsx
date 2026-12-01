@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CinemaPageFrame } from "@/app/components/cinema-page-frame";
-import { CommunityCreatorProfile } from "@/app/components/community-creator-profile";
 import { CreatorProfile } from "@/app/components/creator-profile";
 import { DemoSetDesignerProfile } from "@/app/components/demo-set-designer-profile";
 import {
@@ -14,8 +13,6 @@ import {
   MoviePageState,
 } from "@/app/components/movie-page-state";
 import { getFeaturedCreator } from "@/lib/creators/directory";
-import { SupabaseConfigError } from "@/lib/supabase/config";
-import { createClient } from "@/lib/supabase/server";
 import {
   getMovie,
   getMovieCredits,
@@ -152,35 +149,5 @@ async function CreatorContent({
     );
   }
 
-  let supabase: Awaited<ReturnType<typeof createClient>>;
-  try {
-    supabase = await createClient();
-  } catch (error) {
-    if (!(error instanceof SupabaseConfigError)) throw error;
-    return (
-      <CinemaPageFrame attribution={{ label: "FELLAS creator profile" }}>
-        <MoviePageState
-          eyebrow="CREATOR COMMUNITY"
-          title="This creator is out of frame."
-          message="Community creator profiles need Supabase to be configured in the deployment environment."
-        />
-      </CinemaPageFrame>
-    );
-  }
-
-  const { data: profile, error } = await supabase
-    .from("creator_profiles")
-    .select("*")
-    .eq("slug", handle)
-    .maybeSingle();
-  if (error) {
-    throw new Error(`Could not load creator profile: ${error.message}`);
-  }
-  if (!profile || profile.is_demo || profile.is_featured) notFound();
-
-  return (
-    <CinemaPageFrame attribution={{ label: "FELLAS creator profile" }}>
-      <CommunityCreatorProfile profile={profile} />
-    </CinemaPageFrame>
-  );
+  notFound();
 }

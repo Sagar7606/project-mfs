@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CinemaPageFrame } from "@/app/components/cinema-page-frame";
-import { SignInForm } from "@/app/components/sign-in-form";
+import { DemoModeEntry } from "@/app/components/demo-mode-entry";
 
 export const metadata: Metadata = {
-  title: "Sign in | FELLAS",
-  description: "Sign in to follow creators and share filmmaking work on FELLAS.",
+  title: "Enter Demo Mode | FELLAS",
+  description:
+    "Explore FELLAS with a browser-only demo identity. No account is created.",
 };
 
 type SignInPageProps = {
@@ -16,16 +17,8 @@ export default function SignInPage({
   searchParams,
 }: SignInPageProps) {
   return (
-    <CinemaPageFrame attribution={{ label: "FELLAS authentication" }}>
-      <Suspense
-        fallback={
-          <SignInForm
-            nextPath="/"
-            callbackError={false}
-            configurationError={false}
-          />
-        }
-      >
+    <CinemaPageFrame attribution={{ label: "FELLAS Demo Mode" }}>
+      <Suspense fallback={<DemoModeEntry nextPath="/" />}>
         <SignInContent searchParams={searchParams} />
       </Suspense>
     </CinemaPageFrame>
@@ -43,14 +36,6 @@ async function SignInContent({
     !rawNext.includes("\\")
       ? rawNext
       : "/";
-  const callbackError = params.error === "callback";
-  const configurationError = params.error === "configuration";
 
-  return (
-    <SignInForm
-      nextPath={nextPath}
-      callbackError={callbackError}
-      configurationError={configurationError}
-    />
-  );
+  return <DemoModeEntry nextPath={nextPath} />;
 }

@@ -22,40 +22,21 @@ Open [http://localhost:3000](http://localhost:3000) to view the app.
 
 FELLAS is built with Next.js, React, TypeScript, and Tailwind CSS.
 
-## Supabase connection
+## Demo Mode
 
-Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in
-`.env.local` at the project root. Use a Supabase publishable key (`sb_publishable_…`);
-never put a secret or service-role key in a `NEXT_PUBLIC_` variable. `.env.local`
-is ignored by Git.
+FELLAS currently runs without user accounts or Supabase authentication. Choose
+**Enter Demo Mode** from the navigation or `/sign-in` to use the local demo
+identity **FELLAS Demo User**. Follows are stored only in this browser's
+`localStorage` under `fellas-demo-mode` and
+`fellas-demo-followed-creators`. No database records, sessions, or file uploads
+are created. The `/following` feed shows selected creator videos and clearly
+labelled illustrative set-design samples from creators followed in Demo Mode.
 
-For Vercel, add both variables to the project's Production environment and
-redeploy. `NEXT_PUBLIC_` values are included in the client bundle at build time.
-Without them, the main site remains available, but sign-in and creator
-community features cannot connect to Supabase.
-
-The browser and server clients are available from `lib/supabase/client.ts` and
-`lib/supabase/server.ts`. Next.js 16's root `proxy.ts` refreshes auth cookies.
-After configuring the environment, request `/api/supabase/health` to check the
-Supabase Auth endpoint. It performs no database reads or writes and returns only
-a generic connection status.
-
-## Creator community setup
-
-Apply `supabase/migrations/202612010001_creators_social.sql` to the Supabase
-project (for example, with the Supabase CLI after linking the project, or from
-the SQL Editor). It seeds the five featured creator records, creates the
-creator-follow, post, like, and comment tables, enables row-level security, and
-creates the public `creator-media` bucket with upload/delete policies scoped to
-each authenticated user's folder.
-
-Creator sign-in uses Supabase email magic links. Enable email OTP in the
-Supabase Auth provider settings, set the project's Site URL, and add
-`http://localhost:3000/auth/callback` plus the deployed
-`https://<your-domain>/auth/callback` to the allowed redirect URLs. Users can
-then follow creators, create one FELLAS creator profile, and publish original
-text, image, or video posts from `/creators/studio`. Client code uses only the
-publishable key; no service-role key is required.
+Creator publishing and saved community posts are intentionally disabled in this
+preview. Supabase client utilities, migrations, and former sign-in/publishing
+handlers remain in the repository for possible future work, but the active demo
+navigation and follow flow do not call Supabase. No Supabase credentials are
+required to explore the demo.
 
 ## TMDB movie discovery
 

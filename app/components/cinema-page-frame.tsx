@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
+import { DemoModeControls } from "./demo-mode-controls";
 
 type CinemaPageFrameProps = {
   children: ReactNode;
@@ -23,16 +24,28 @@ export function CinemaPageFrame({
       <header className="border-b border-border-subtle bg-background">
         <div className="mx-auto flex h-[76px] max-w-[1240px] items-center justify-between gap-5 px-4 sm:px-7 lg:px-10">
           <Link href="/" aria-label="FELLAS home" className="shrink-0">
-            <Logo />
+            <span className="sm:hidden">
+              <Logo compact />
+            </span>
+            <span className="hidden sm:block">
+              <Logo />
+            </span>
           </Link>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <Link
+              href="/following"
+              className="border-b border-border pb-1 text-[9px] text-secondary transition hover:border-accent-hover hover:text-accent-foreground sm:text-[10px]"
+            >
+              Following
+            </Link>
             <Link
               href="/#movies"
-              className="border-b border-border pb-1 text-[10px] text-secondary transition hover:border-accent-hover hover:text-accent-foreground"
+              className="hidden border-b border-border pb-1 text-[10px] text-secondary transition hover:border-accent-hover hover:text-accent-foreground sm:block"
             >
               Discover films
             </Link>
-            <ThemeToggle />
+            <ThemeToggle compact />
+            <DemoModeControls />
           </div>
         </div>
       </header>

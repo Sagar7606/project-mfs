@@ -4,7 +4,7 @@ import { CreatorStudio } from "@/app/components/creator-studio";
 
 export const metadata: Metadata = {
   title: "Creator Studio | FELLAS",
-  description: "Publish original filmmaking work to the FELLAS creator feed.",
+  description: "Preview the FELLAS creator studio in local Demo Mode.",
 };
 
 export default function CreatorStudioPage() {

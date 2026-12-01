@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { CreatorProfileRow } from "@/lib/supabase/database";
 import { createClient } from "@/lib/supabase/client";
 import { SupabaseConfigError } from "@/lib/supabase/config";
+import { useDemoMode } from "./demo-mode-provider";
 
 const allowedMediaTypes = new Set([
   "image/jpeg",
@@ -28,6 +29,55 @@ function createSlug(value: string) {
 }
 
 export function CreatorStudio() {
+  const { isDemoMode, isHydrated } = useDemoMode();
+
+  return (
+    <main className="mx-auto min-h-[65vh] max-w-[900px] px-4 py-10 sm:px-7 sm:py-14 lg:px-10">
+      <Link
+        href="/#community"
+        className="text-[10px] text-muted transition hover:text-accent-foreground"
+      >
+        ← Community
+      </Link>
+      <p className="mt-8 text-[9px] tracking-[0.2em] text-accent-foreground">
+        CREATOR STUDIO · {isDemoMode ? "DEMO MODE" : "PREVIEW"}
+      </p>
+      <h1 className="mt-3 font-serif text-4xl tracking-[-0.04em] text-foreground sm:text-5xl">
+        Make work. Share the process.
+      </h1>
+      <p className="mt-4 max-w-2xl text-sm leading-6 text-secondary">
+        This development preview does not create accounts, publish posts, or
+        upload files. Your demo follows stay in this browser only.
+      </p>
+      <div className="mt-9 border border-border-subtle bg-surface p-6 sm:p-8">
+        <p className="text-[9px] tracking-[0.16em] text-muted">
+          PUBLISHING IS DISABLED
+        </p>
+        <p className="mt-3 max-w-xl text-xs leading-5 text-secondary">
+          Original creator publishing will be available when FELLAS enables its
+          authenticated creator tools. No Supabase or storage requests are made
+          from this preview.
+        </p>
+        <Link
+          href="/following"
+          className="mt-6 inline-flex border border-accent bg-accent px-4 py-3 text-xs text-black transition hover:bg-accent-hover"
+        >
+          View Following feed
+        </Link>
+        {!isDemoMode && isHydrated && (
+          <Link
+            href="/sign-in?next=%2Fcreators%2Fstudio"
+            className="ml-3 mt-6 inline-flex border border-border-strong px-4 py-3 text-xs text-secondary transition hover:border-accent-hover hover:text-accent-foreground"
+          >
+            Enter Demo Mode
+          </Link>
+        )}
+      </div>
+    </main>
+  );
+}
+
+export function FutureSupabaseCreatorStudio() {
   const [userId, setUserId] = useState<string | null>(null);
   const [profile, setProfile] = useState<CreatorProfileRow | null>(null);
   const [loading, setLoading] = useState(true);
