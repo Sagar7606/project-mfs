@@ -58,9 +58,25 @@ export function YouTubeInlinePlayer({
           iframe.style.objectFit = "contain";
           iframe.style.display = "block";
         };
+        const fitLandscapeIframe = () => {
+          if (layout !== "landscape") return;
+          const iframe = playerHost.current?.querySelector("iframe");
+          if (!iframe) return;
+          iframe.style.width = "100%";
+          iframe.style.height = "100%";
+          iframe.style.maxWidth = "100%";
+          iframe.style.maxHeight = "100%";
+          iframe.style.display = "block";
+        };
 
         player = new Player(playerTarget, {
           ...(layout === "short"
+            ? {
+                width: Math.round(bounds.width),
+                height: Math.round(bounds.height),
+              }
+            : {}),
+          ...(layout === "landscape"
             ? {
                 width: Math.round(bounds.width),
                 height: Math.round(bounds.height),
@@ -78,6 +94,7 @@ export function YouTubeInlinePlayer({
             onReady: () => {
               if (!active) return;
               fitShortIframe();
+              fitLandscapeIframe();
               setPlayerLoading(false);
             },
             onError: (event) => {
@@ -88,6 +105,7 @@ export function YouTubeInlinePlayer({
           },
         });
         fitShortIframe();
+        fitLandscapeIframe();
       })
       .catch(() => {
         if (!active) return;

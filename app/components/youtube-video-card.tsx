@@ -31,10 +31,16 @@ export function YouTubeVideoCard({
           <Image
             src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
             alt=""
-            fill
+            fill={isShort}
+            width={isShort ? undefined : 1280}
+            height={isShort ? undefined : 720}
             unoptimized
             sizes={isShort ? "(max-width: 420px) 90vw, 380px" : "(max-width: 768px) 100vw, 50vw"}
-            className="object-cover"
+            className={
+              isShort
+                ? "object-cover"
+                : "aspect-[16/9] h-auto w-full object-contain"
+            }
             onError={() => setThumbnailUnavailable(true)}
           />
         )}
