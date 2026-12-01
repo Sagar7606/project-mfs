@@ -18,7 +18,13 @@ export default function SignInPage({
   return (
     <CinemaPageFrame attribution={{ label: "FELLAS authentication" }}>
       <Suspense
-        fallback={<SignInForm nextPath="/" callbackError={false} />}
+        fallback={
+          <SignInForm
+            nextPath="/"
+            callbackError={false}
+            configurationError={false}
+          />
+        }
       >
         <SignInContent searchParams={searchParams} />
       </Suspense>
@@ -38,6 +44,13 @@ async function SignInContent({
       ? rawNext
       : "/";
   const callbackError = params.error === "callback";
+  const configurationError = params.error === "configuration";
 
-  return <SignInForm nextPath={nextPath} callbackError={callbackError} />;
+  return (
+    <SignInForm
+      nextPath={nextPath}
+      callbackError={callbackError}
+      configurationError={configurationError}
+    />
+  );
 }

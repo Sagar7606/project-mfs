@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { CreatorProfileRow } from "@/lib/supabase/database";
 import { createClient } from "@/lib/supabase/client";
+import { SupabaseConfigError } from "@/lib/supabase/config";
 
 const allowedMediaTypes = new Set([
   "image/jpeg",
@@ -45,7 +46,20 @@ export function CreatorStudio() {
     let active = true;
 
     async function loadAccount() {
-      const supabase = createClient();
+      let supabase: ReturnType<typeof createClient>;
+      try {
+        supabase = createClient();
+      } catch (loadError) {
+        if (!active) return;
+        setError(
+          loadError instanceof SupabaseConfigError
+            ? loadError.message
+            : "Your FELLAS account could not be loaded.",
+        );
+        setLoading(false);
+        return;
+      }
+
       const { data, error: authError } = await supabase.auth.getUser();
       if (!active) return;
       if (authError) {
@@ -228,6 +242,11 @@ export function CreatorStudio() {
           <p className="text-sm text-secondary">
             Sign in before creating a creator profile or publishing work.
           </p>
+          {error && (
+            <p role="alert" className="mt-4 break-words text-xs text-warning">
+              {error}
+            </p>
+          )}
           <Link
             href={`/sign-in?next=${encodeURIComponent("/creators/studio")}`}
             className="mt-5 inline-block border border-accent bg-accent px-4 py-3 text-xs text-black transition hover:bg-accent-hover"

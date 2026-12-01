@@ -10,6 +10,7 @@ import type {
   CreatorProfileRow,
 } from "@/lib/supabase/database";
 import { createClient } from "@/lib/supabase/client";
+import { SupabaseConfigError } from "@/lib/supabase/config";
 import { featuredCreators } from "@/lib/creators/directory";
 import {
   CREATOR_BOOKMARKS_CHANGE,
@@ -60,7 +61,9 @@ export function CreatorFeed({
   const [expandedComments, setExpandedComments] = useState<string[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [loadingError, setLoadingError] = useState("");
+  const [loadingError, setLoadingError] = useState<
+    "configuration" | "unavailable" | null
+  >(null);
   const [actionError, setActionError] = useState("");
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [submittingComment, setSubmittingComment] = useState<string | null>(null);
@@ -69,11 +72,21 @@ export function CreatorFeed({
 
   const loadFeed = useCallback(async () => {
     setLoading(true);
-    setLoadingError("");
-    const supabase = createClient();
+    setLoadingError(null);
+    let supabase: ReturnType<typeof createClient>;
+    try {
+      supabase = createClient();
+    } catch (error) {
+      setLoadingError(
+        error instanceof SupabaseConfigError ? "configuration" : "unavailable",
+      );
+      setLoading(false);
+      return;
+    }
+
     const { data: authData, error: authError } = await supabase.auth.getUser();
     if (authError) {
-      setLoadingError(authError.message);
+      setLoadingError("unavailable");
       setLoading(false);
       return;
     }
@@ -96,7 +109,7 @@ export function CreatorFeed({
         .select("creator_slug")
         .eq("follower_id", activeUserId);
       if (followsError) {
-        setLoadingError(followsError.message);
+        setLoadingError("unavailable");
         setLoading(false);
         return;
       }
@@ -126,7 +139,7 @@ export function CreatorFeed({
 
     const { data: postRows, error: postsError } = await query;
     if (postsError) {
-      setLoadingError(postsError.message);
+      setLoadingError("unavailable");
       setLoading(false);
       return;
     }
@@ -161,12 +174,12 @@ export function CreatorFeed({
     const relatedError =
       profileResult.error ?? likeResult.error ?? commentResult.error;
     if (relatedError) {
-      setLoadingError(relatedError.message);
+      setLoadingError("unavailable");
       setLoading(false);
       return;
     }
     if (!profileResult.data || !likeResult.data || !commentResult.data) {
-      setLoadingError("Supabase returned incomplete creator feed data.");
+      setLoadingError("unavailable");
       setLoading(false);
       return;
     }
@@ -201,7 +214,7 @@ export function CreatorFeed({
             .in("slug", commentSlugs)
         : { data: [], error: null };
     if (commentProfilesError) {
-      setLoadingError(commentProfilesError.message);
+      setLoadingError("unavailable");
       setLoading(false);
       return;
     }
@@ -466,9 +479,10 @@ export function CreatorFeed({
           Loading creator posts…
         </p>
       ) : loadingError ? (
-        <p role="alert" className="border-y border-border-subtle py-8 text-center text-xs text-warning">
-          Creator posts could not be loaded. Check the Supabase migration and
-          connection.
+        <p role="alert" className="break-words border-y border-border-subtle py-8 text-center text-xs text-warning">
+          {loadingError === "configuration"
+            ? "Creator features are unavailable. Configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in the deployment settings."
+            : "Creator posts could not be loaded. Check the Supabase migration and connection."}
         </p>
       ) : posts.length === 0 ? (
         <div className="border-b border-border-subtle py-12 text-center">

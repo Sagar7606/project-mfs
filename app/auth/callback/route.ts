@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { SupabaseConfigError } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
 function safeNextPath(value: string | null) {
@@ -17,7 +18,18 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const supabase = await createClient();
+  let supabase: Awaited<ReturnType<typeof createClient>>;
+  try {
+    supabase = await createClient();
+  } catch (error) {
+    if (error instanceof SupabaseConfigError) {
+      return NextResponse.redirect(
+        new URL("/sign-in?error=configuration", request.url),
+      );
+    }
+    throw error;
+  }
+
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
     return NextResponse.redirect(

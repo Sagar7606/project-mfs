@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { CreatorPostRow, CreatorProfileRow } from "@/lib/supabase/database";
 import { createClient } from "@/lib/supabase/client";
+import { SupabaseConfigError } from "@/lib/supabase/config";
 
 export const CREATOR_BOOKMARKS_KEY = "fellas-saved-creator-posts";
 export const CREATOR_BOOKMARKS_CHANGE = "fellas-saved-creator-posts-change";
@@ -23,23 +24,21 @@ function readBookmarkIds() {
 export function CreatorSavedPosts() {
   const [posts, setPosts] = useState<SavedPost[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<
+    "configuration" | "unavailable" | null
+  >(null);
 
   useEffect(() => {
     let active = true;
 
     async function loadSavedPosts() {
       setLoading(true);
-      setError("");
+      setError(null);
       let ids: string[];
       try {
         ids = readBookmarkIds();
-      } catch (readError) {
-        setError(
-          readError instanceof Error
-            ? readError.message
-            : "Saved creator posts could not be read.",
-        );
+      } catch {
+        setError("unavailable");
         setLoading(false);
         return;
       }
@@ -50,7 +49,18 @@ export function CreatorSavedPosts() {
         return;
       }
 
-      const supabase = createClient();
+      let supabase: ReturnType<typeof createClient>;
+      try {
+        supabase = createClient();
+      } catch (loadError) {
+        if (!active) return;
+        setError(
+          loadError instanceof SupabaseConfigError ? "configuration" : "unavailable",
+        );
+        setLoading(false);
+        return;
+      }
+
       const { data: postRows, error: postError } = await supabase
         .from("creator_posts")
         .select("*")
@@ -58,7 +68,7 @@ export function CreatorSavedPosts() {
         .order("created_at", { ascending: false });
       if (!active) return;
       if (postError) {
-        setError(postError.message);
+        setError("unavailable");
         setLoading(false);
         return;
       }
@@ -76,7 +86,7 @@ export function CreatorSavedPosts() {
         .in("slug", slugs);
       if (!active) return;
       if (profileError) {
-        setError(profileError.message);
+        setError("unavailable");
         setLoading(false);
         return;
       }
@@ -112,7 +122,9 @@ export function CreatorSavedPosts() {
         </p>
       ) : error ? (
         <p role="alert" className="py-5 text-xs text-warning">
-          Saved posts could not be loaded.
+          {error === "configuration"
+            ? "Saved creator posts need Supabase to be configured in the deployment settings."
+            : "Saved posts could not be loaded."}
         </p>
       ) : posts.length === 0 ? (
         <p className="py-5 text-xs text-muted">

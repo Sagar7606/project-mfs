@@ -1,16 +1,22 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { getSupabaseConfig } from "./lib/supabase/config";
+import {
+  getSupabaseConfig,
+  SupabaseConfigError,
+} from "./lib/supabase/config";
 
 export async function proxy(request: NextRequest) {
-  if (
-    !process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-  ) {
-    return NextResponse.next({ request });
+  let supabaseUrl: string;
+  let publishableKey: string;
+  try {
+    ({ supabaseUrl, publishableKey } = getSupabaseConfig());
+  } catch (error) {
+    if (error instanceof SupabaseConfigError) {
+      return NextResponse.next({ request });
+    }
+    throw error;
   }
 
-  const { supabaseUrl, publishableKey } = getSupabaseConfig();
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(supabaseUrl, publishableKey, {

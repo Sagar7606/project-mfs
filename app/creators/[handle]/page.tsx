@@ -14,6 +14,7 @@ import {
   MoviePageState,
 } from "@/app/components/movie-page-state";
 import { getFeaturedCreator } from "@/lib/creators/directory";
+import { SupabaseConfigError } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import {
   getMovie,
@@ -151,7 +152,22 @@ async function CreatorContent({
     );
   }
 
-  const supabase = await createClient();
+  let supabase: Awaited<ReturnType<typeof createClient>>;
+  try {
+    supabase = await createClient();
+  } catch (error) {
+    if (!(error instanceof SupabaseConfigError)) throw error;
+    return (
+      <CinemaPageFrame attribution={{ label: "FELLAS creator profile" }}>
+        <MoviePageState
+          eyebrow="CREATOR COMMUNITY"
+          title="This creator is out of frame."
+          message="Community creator profiles need Supabase to be configured in the deployment environment."
+        />
+      </CinemaPageFrame>
+    );
+  }
+
   const { data: profile, error } = await supabase
     .from("creator_profiles")
     .select("*")

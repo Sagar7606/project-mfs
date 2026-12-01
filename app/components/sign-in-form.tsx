@@ -6,9 +6,11 @@ import { createClient } from "@/lib/supabase/client";
 export function SignInForm({
   nextPath,
   callbackError,
+  configurationError,
 }: {
   nextPath: string;
   callbackError: boolean;
+  configurationError: boolean;
 }) {
   const [email, setEmail] = useState("");
   const [pending, setPending] = useState(false);
@@ -20,24 +22,33 @@ export function SignInForm({
     setPending(true);
     setError("");
 
-    const supabase = createClient();
-    const callback = new URL("/auth/callback", window.location.origin);
-    callback.searchParams.set("next", nextPath);
-    const { error: signInError } = await supabase.auth.signInWithOtp({
-      email: email.trim(),
-      options: {
-        emailRedirectTo: callback.toString(),
-        shouldCreateUser: true,
-      },
-    });
+    try {
+      const supabase = createClient();
+      const callback = new URL("/auth/callback", window.location.origin);
+      callback.searchParams.set("next", nextPath);
+      const { error: signInError } = await supabase.auth.signInWithOtp({
+        email: email.trim(),
+        options: {
+          emailRedirectTo: callback.toString(),
+          shouldCreateUser: true,
+        },
+      });
 
-    setPending(false);
-    if (signInError) {
-      setError(signInError.message);
-      return;
+      if (signInError) {
+        setError(signInError.message);
+        return;
+      }
+
+      setSent(true);
+    } catch (submitError) {
+      setError(
+        submitError instanceof Error
+          ? submitError.message
+          : "FELLAS sign-in is currently unavailable.",
+      );
+    } finally {
+      setPending(false);
     }
-
-    setSent(true);
   }
 
   return (
@@ -54,6 +65,12 @@ export function SignInForm({
           to create a FELLAS account.
         </p>
 
+        {configurationError && (
+          <p role="alert" className="mt-6 text-xs text-warning">
+            FELLAS sign-in is unavailable until Supabase is configured in the
+            deployment environment.
+          </p>
+        )}
         {callbackError && (
           <p role="alert" className="mt-6 text-xs text-warning">
             That sign-in link could not be verified. Request a fresh link and

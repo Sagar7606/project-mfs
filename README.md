@@ -29,6 +29,11 @@ Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in
 never put a secret or service-role key in a `NEXT_PUBLIC_` variable. `.env.local`
 is ignored by Git.
 
+For Vercel, add both variables to the project's Production environment and
+redeploy. `NEXT_PUBLIC_` values are included in the client bundle at build time.
+Without them, the main site remains available, but sign-in and creator
+community features cannot connect to Supabase.
+
 The browser and server clients are available from `lib/supabase/client.ts` and
 `lib/supabase/server.ts`. Next.js 16's root `proxy.ts` refreshes auth cookies.
 After configuring the environment, request `/api/supabase/health` to check the
