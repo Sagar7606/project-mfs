@@ -19,6 +19,9 @@ export function YouTubeVideoCard({
 }: YouTubeVideoCardProps) {
   const [thumbnailUnavailable, setThumbnailUnavailable] = useState(false);
   const isShort = layout === "short";
+  const [thumbnailQuality, setThumbnailQuality] = useState<
+    "maxresdefault" | "hqdefault"
+  >(isShort ? "hqdefault" : "maxresdefault");
 
   const aspectClass = isShort ? "aspect-[9/16]" : "aspect-video";
 
@@ -29,19 +32,25 @@ export function YouTubeVideoCard({
       >
         {!thumbnailUnavailable && (
           <Image
-            src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+            src={`https://i.ytimg.com/vi/${video.id}/${thumbnailQuality}.jpg`}
             alt=""
             fill={isShort}
             width={isShort ? undefined : 1280}
             height={isShort ? undefined : 720}
-            unoptimized
+            unoptimized={isShort}
             sizes={isShort ? "(max-width: 420px) 90vw, 380px" : "(max-width: 768px) 100vw, 50vw"}
             className={
               isShort
                 ? "object-cover"
                 : "aspect-[16/9] h-auto w-full object-contain"
             }
-            onError={() => setThumbnailUnavailable(true)}
+            onError={() => {
+              if (!isShort && thumbnailQuality === "maxresdefault") {
+                setThumbnailQuality("hqdefault");
+              } else {
+                setThumbnailUnavailable(true);
+              }
+            }}
           />
         )}
         {thumbnailUnavailable && (

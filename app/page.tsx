@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { CinematicImage } from "./components/cinematic-image";
-import { CreatorPortrait } from "./components/creator-portrait";
+import { CreatorDiscovery } from "./components/creator-discovery";
+import { CreatorFeed } from "./components/creator-feed";
+import { CreatorSavedPosts } from "./components/creator-saved-posts";
 import { Logo } from "./components/logo";
 import { MovieDiscovery } from "./components/movie-discovery";
 import { ThemeToggle } from "./components/theme-toggle";
@@ -19,25 +21,6 @@ type IconName =
   | "check"
   | "close";
 
-type Post = {
-  id: number;
-  name: string;
-  initials: string;
-  avatar: string;
-  role: string;
-  time: string;
-  topic: string;
-  title: string;
-  body: string;
-  likes: number;
-  comments: number;
-  following: boolean;
-  discussion: boolean;
-  artwork: string;
-  artworkAlt: string;
-  replies?: string[];
-};
-
 type Course = {
   id: string;
   category: string;
@@ -47,95 +30,6 @@ type Course = {
   duration: string;
   artwork: string;
 };
-
-const initialPosts: Post[] = [
-  {
-    id: 1,
-    name: "Amara Okafor",
-    initials: "AO",
-    avatar: "bg-avatar-amara",
-    role: "Director · Lagos",
-    time: "18 min ago",
-    topic: "SCENE BREAKDOWN",
-    title: "What the frame leaves outside",
-    body: "Wong Kar-wai keeps placing characters at the edge of the frame, or behind something. It makes every conversation feel like we’re catching a private moment. What’s a scene where framing did more for you than the dialogue?",
-    likes: 28,
-    comments: 12,
-    following: true,
-    discussion: true,
-    artwork: "/fellas-scene-street.svg",
-    artworkAlt: "Original noir illustration of a rain-darkened city street",
-  },
-  {
-    id: 2,
-    name: "Theo Bennett",
-    initials: "TB",
-    avatar: "bg-avatar-theo",
-    role: "Editor · London",
-    time: "1 hr ago",
-    topic: "EDITING NOTES",
-    title: "The cut that changed how I think about rhythm",
-    body: "Rewatched the opening of Baby Driver with a notebook. Every cut lands on a beat, but the pauses are what make it breathe. Put together a tiny breakdown of the first two minutes for anyone learning to edit to music.",
-    likes: 46,
-    comments: 8,
-    following: false,
-    discussion: false,
-    artwork: "/fellas-scene-cut.svg",
-    artworkAlt: "Original abstract study of light, shadow and editing rhythm",
-  },
-  {
-    id: 3,
-    name: "Priya Nair",
-    initials: "PN",
-    avatar: "bg-avatar-priya",
-    role: "Screenwriter · Mumbai",
-    time: "3 hrs ago",
-    topic: "WRITING FROM THE FRAME",
-    title: "A small exercise for writing better scene endings",
-    body: "Try ending a scene one beat earlier than feels comfortable. Let the audience do the last bit of emotional work. I’ve been doing this with my short-film group and the pages feel much more alive.",
-    likes: 19,
-    comments: 5,
-    following: true,
-    discussion: false,
-    artwork: "/fellas-scene-window.svg",
-    artworkAlt: "Original illustration of a quiet room lit by a tall window",
-  },
-];
-
-const creators = [
-  {
-    name: "Amara Okafor",
-    initials: "AO",
-    role: "Director",
-    location: "Lagos",
-    line: "Drawn to the things a character doesn’t say.",
-    art: "amara" as const,
-  },
-  {
-    name: "Theo Bennett",
-    initials: "TB",
-    role: "Editor",
-    location: "London",
-    line: "Finding the heartbeat between two cuts.",
-    art: "theo" as const,
-  },
-  {
-    name: "Priya Nair",
-    initials: "PN",
-    role: "Screenwriter",
-    location: "Mumbai",
-    line: "Writing the moment after the reveal.",
-    art: "priya" as const,
-  },
-  {
-    name: "Eli Park",
-    initials: "EP",
-    role: "Cinematographer",
-    location: "Seoul",
-    line: "Chasing the last light on an ordinary street.",
-    art: "eli" as const,
-  },
-];
 
 const scenes = [
   {
@@ -250,273 +144,17 @@ function Icon({
   );
 }
 
-function Avatar({ initials, color }: { initials: string; color: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-semibold text-inverse ring-1 ring-border ${color}`}
-    >
-      {initials}
-    </span>
-  );
-}
-
-function PostCard({
-  post,
-  featured = false,
-  liked,
-  saved,
-  commentsOpen,
-  onLike,
-  onSave,
-  onToggleComments,
-  onAddComment,
-}: {
-  post: Post;
-  featured?: boolean;
-  liked: boolean;
-  saved: boolean;
-  commentsOpen: boolean;
-  onLike: () => void;
-  onSave: () => void;
-  onToggleComments: () => void;
-  onAddComment: (comment: string) => void;
-}) {
-  const [comment, setComment] = useState("");
-
-  function submitComment(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const trimmedComment = comment.trim();
-    if (!trimmedComment) return;
-    onAddComment(trimmedComment);
-    setComment("");
-  }
-
-  return (
-    <article
-      id={`post-${post.id}`}
-      className={`grid gap-5 border-t border-border-subtle py-7 sm:gap-8 ${
-        featured
-          ? "lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:py-10"
-          : "md:grid-cols-[minmax(190px,0.7fr)_minmax(0,1.3fr)]"
-      }`}
-    >
-      <div
-        className={`group relative isolate overflow-hidden bg-panel ${
-          featured ? "aspect-[1.38] sm:aspect-[1.55]" : "aspect-[16/10]"
-        }`}
-      >
-        <CinematicImage
-          src={post.artwork}
-          alt={post.artworkAlt}
-          className="transition-transform duration-700 group-hover:scale-[1.035]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
-        <span className="absolute bottom-4 left-4 text-[9px] font-medium tracking-[0.2em] text-inverse-secondary">
-          {post.topic}
-        </span>
-        <span className="absolute right-4 top-4 text-[10px] tracking-[0.18em] text-inverse-secondary">
-          F / {String(post.id).padStart(2, "0")}
-        </span>
-      </div>
-
-      <div className={`flex min-w-0 flex-col ${featured ? "justify-center" : ""}`}>
-        <div className="flex items-center gap-3">
-          <Avatar initials={post.initials} color={post.avatar} />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-medium text-foreground">
-              {post.name}
-            </p>
-            <p className="mt-1 truncate text-[10px] text-muted">
-              {post.role} <span className="px-1 text-muted">·</span>{" "}
-              {post.time}
-            </p>
-          </div>
-          <button
-            type="button"
-            aria-label={`${saved ? "Remove saved" : "Save"} ${post.name}'s post`}
-            aria-pressed={saved}
-            onClick={onSave}
-            className={`p-2 transition hover:text-accent-foreground ${
-              saved ? "text-foreground" : "text-muted"
-            }`}
-          >
-            <Icon name="bookmark" size={16} />
-          </button>
-        </div>
-
-        <h3
-          className={`mt-5 font-serif leading-[1.15] tracking-[-0.025em] text-foreground ${
-            featured
-              ? "text-[27px] sm:text-[34px]"
-              : "text-[23px] sm:text-[26px]"
-          }`}
-        >
-          {post.title}
-        </h3>
-        <p className="mt-3 max-w-2xl text-[13px] leading-6 text-secondary">
-          {post.body}
-        </p>
-
-        <div className="mt-5 flex items-center gap-5 border-t border-border-subtle pt-3">
-          <button
-            type="button"
-            aria-label={`${liked ? "Unlike" : "Like"} post`}
-            aria-pressed={liked}
-            onClick={onLike}
-            className={`inline-flex items-center gap-2 text-[11px] transition ${
-              liked ? "text-accent-foreground" : "text-muted hover:text-accent-foreground"
-            }`}
-          >
-            <Icon name="heart" size={15} />
-            {post.likes + (liked ? 1 : 0)}
-          </button>
-          <button
-            type="button"
-            aria-expanded={commentsOpen}
-            onClick={onToggleComments}
-            className="inline-flex items-center gap-2 text-[11px] text-muted transition hover:text-accent-foreground"
-          >
-            <Icon name="message" size={15} />
-            {post.comments} replies
-          </button>
-          <span className="ml-auto text-[9px] tracking-[0.15em] text-muted">
-            {post.discussion ? "OPEN DISCUSSION" : "FIELD NOTE"}
-          </span>
-        </div>
-
-        {commentsOpen && (
-          <div className="mt-4 border-l border-border pl-4">
-            <p className="text-[11px] leading-5 text-muted">
-              Join the conversation with a thoughtful reply.
-            </p>
-            {post.replies?.map((reply, index) => (
-              <p
-                key={`${post.id}-${index}`}
-                className="mt-3 text-xs leading-5 text-secondary"
-              >
-                {reply}
-              </p>
-            ))}
-            <form onSubmit={submitComment} className="mt-3 flex gap-3">
-              <label className="sr-only" htmlFor={`reply-${post.id}`}>
-                Write a reply
-              </label>
-              <input
-                id={`reply-${post.id}`}
-                value={comment}
-                onChange={(event) => setComment(event.target.value)}
-                placeholder="Add to the conversation..."
-                className="min-w-0 flex-1 border-b border-border bg-transparent py-2 text-xs text-foreground outline-none placeholder:text-muted focus:border-accent-hover"
-              />
-              <button
-                type="submit"
-                disabled={!comment.trim()}
-                className="text-xs text-foreground transition hover:text-accent-foreground disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Reply
-              </button>
-            </form>
-          </div>
-        )}
-      </div>
-    </article>
-  );
-}
-
 export default function Home() {
   const [activeNav, setActiveNav] = useState("Films");
-  const [feedTab, setFeedTab] = useState("For you");
-  const [query, setQuery] = useState("");
-  const [posts, setPosts] = useState(initialPosts);
-  const [likedPosts, setLikedPosts] = useState<number[]>([]);
-  const [savedPosts, setSavedPosts] = useState<number[]>([]);
-  const [openComments, setOpenComments] = useState<number[]>([]);
   const [progress, setProgress] = useState(3);
   const [joinedCourses, setJoinedCourses] = useState<string[]>([
     "visual-language",
   ]);
-  const [followedCreators, setFollowedCreators] = useState<string[]>([
-    "Amara Okafor",
-    "Priya Nair",
-  ]);
   const [notice, setNotice] = useState("");
-  const [composerOpen, setComposerOpen] = useState(false);
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-  const [draft, setDraft] = useState("");
-
-  const filteredPosts = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-    return posts.filter((post) => {
-      const matchesTab =
-        feedTab === "Following"
-          ? post.following
-          : feedTab === "Discussions"
-            ? post.discussion
-            : true;
-      const matchesQuery =
-        !normalizedQuery ||
-        `${post.name} ${post.topic} ${post.title} ${post.body}`
-          .toLowerCase()
-          .includes(normalizedQuery);
-      return matchesTab && matchesQuery;
-    });
-  }, [feedTab, posts, query]);
 
   function navigate(label: string, target: string) {
     setActiveNav(label);
     document.getElementById(target)?.scrollIntoView({ behavior: "smooth" });
-  }
-
-  function toggleNumber(
-    id: number,
-    current: number[],
-    update: (next: number[]) => void,
-  ) {
-    update(
-      current.includes(id)
-        ? current.filter((value) => value !== id)
-        : [...current, id],
-    );
-  }
-
-  function searchPosts(value: string) {
-    setQuery(value);
-    if (value && !query) navigate("Community", "community");
-  }
-
-  function addPost(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const trimmedDraft = draft.trim();
-    if (!trimmedDraft) return;
-
-    setPosts((current) => [
-      {
-        id: Date.now(),
-        name: "Maya Chen",
-        initials: "MC",
-        avatar: "bg-avatar-maya",
-        role: "Filmmaker in progress",
-        time: "Just now",
-        topic: "COMMUNITY NOTE",
-        title: "A thought from my notebook",
-        body: trimmedDraft,
-        likes: 0,
-        comments: 0,
-        following: true,
-        discussion: true,
-        artwork: "/fellas-scene-window.svg",
-        artworkAlt: "Original scene illustration for a community note",
-        replies: [],
-      },
-      ...current,
-    ]);
-    setDraft("");
-    setComposerOpen(false);
-    setFeedTab("For you");
-    setQuery("");
-    setNotice("Your note is now in the community feed.");
-    navigate("Community", "community");
   }
 
   function joinCourse(courseId: string, courseTitle: string) {
@@ -526,22 +164,7 @@ export default function Home() {
     setNotice(`Added “${courseTitle}” to your learning plan.`);
   }
 
-  function toggleFollow(name: string) {
-    const following = followedCreators.includes(name);
-    setFollowedCreators((current) =>
-      following ? current.filter((creator) => creator !== name) : [...current, name],
-    );
-    setPosts((current) =>
-      current.map((post) =>
-        post.name === name ? { ...post, following: !following } : post,
-      ),
-    );
-    setNotice(`${following ? "Unfollowed" : "Following"} ${name}.`);
-  }
-
-  function exploreScene(search: string) {
-    setFeedTab("For you");
-    setQuery(search);
+  function exploreScene() {
     navigate("Community", "community");
   }
 
@@ -599,44 +222,20 @@ export default function Home() {
 
           <div className="flex items-center gap-3">
             <ThemeToggle />
-            <label className="relative hidden w-[190px] lg:block">
-              <span className="sr-only">Search the community</span>
-              <Icon
-                name="search"
-                size={15}
-                className="absolute left-0 top-1/2 -translate-y-1/2 text-muted"
-              />
-              <input
-                value={query}
-                onChange={(event) => searchPosts(event.target.value)}
-                placeholder="Search the conversation"
-                className="h-9 w-full border-b border-border bg-transparent pl-6 pr-2 text-[11px] text-foreground outline-none placeholder:text-muted focus:border-accent-hover"
-              />
-            </label>
-            <button
-              type="button"
-              onClick={() => setMobileSearchOpen((open) => !open)}
-              aria-label={mobileSearchOpen ? "Close search" : "Search"}
-              className="p-2 text-secondary transition hover:text-accent-foreground lg:hidden"
-            >
-              <Icon name={mobileSearchOpen ? "close" : "search"} size={18} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setComposerOpen(true)}
+            <Link
+              href="/creators/studio"
               className="hidden items-center gap-2 border-b border-border-strong py-2 text-[11px] text-foreground transition hover:border-accent-hover hover:text-accent-foreground sm:flex"
             >
               <Icon name="plus" size={15} />
-              Share a thought
-            </button>
-            <button
-              type="button"
-              aria-label="Share a thought"
-              onClick={() => setComposerOpen(true)}
+              Creator Studio
+            </Link>
+            <Link
+              href="/creators/studio"
+              aria-label="Open Creator Studio"
               className="flex h-9 w-9 items-center justify-center text-foreground transition hover:text-accent-foreground sm:hidden"
             >
               <Icon name="plus" size={19} />
-            </button>
+            </Link>
           </div>
         </div>
 
@@ -661,25 +260,6 @@ export default function Home() {
           ))}
         </nav>
 
-        {mobileSearchOpen && (
-          <div className="border-t border-border-subtle px-4 py-3 lg:hidden">
-            <label className="relative block">
-              <span className="sr-only">Search the community</span>
-              <Icon
-                name="search"
-                size={15}
-                className="absolute left-0 top-1/2 -translate-y-1/2 text-muted"
-              />
-              <input
-                autoFocus
-                value={query}
-                onChange={(event) => searchPosts(event.target.value)}
-                placeholder="Search ideas, people, films..."
-                className="h-9 w-full border-b border-border bg-transparent pl-6 pr-2 text-xs text-foreground outline-none placeholder:text-muted focus:border-accent-hover"
-              />
-            </label>
-          </div>
-        )}
       </header>
 
       <main>
@@ -777,10 +357,9 @@ export default function Home() {
                   and the ideas that grew after the credits.
                 </p>
               </div>
-              <button
-                type="button"
+              <Link
+                href="/creators/studio"
                 id="collaborate"
-                onClick={() => setComposerOpen(true)}
                 className="group inline-flex items-center gap-3 justify-self-start border-b border-border pb-2 text-xs text-foreground transition hover:border-accent-hover md:justify-self-end"
               >
                 Start a conversation
@@ -789,248 +368,14 @@ export default function Home() {
                   size={15}
                   className="transition-transform group-hover:rotate-90"
                 />
-              </button>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-4 border-y border-border-subtle py-3">
-              <div className="flex items-center gap-5 sm:gap-7">
-                {["For you", "Following", "Discussions"].map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    aria-pressed={feedTab === tab}
-                    onClick={() => setFeedTab(tab)}
-                    className={`relative py-1 text-[11px] transition ${
-                      feedTab === tab
-                        ? "text-foreground"
-                        : "text-muted hover:text-secondary"
-                    }`}
-                  >
-                    {tab}
-                    {feedTab === tab && (
-                      <span className="absolute -bottom-[13px] left-0 right-0 h-px bg-accent" />
-                    )}
-                  </button>
-                ))}
-              </div>
-              <div className="flex items-center gap-5">
-                <label className="relative hidden w-[210px] sm:block">
-                  <span className="sr-only">Search discussions</span>
-                  <Icon
-                    name="search"
-                    size={14}
-                    className="absolute left-0 top-1/2 -translate-y-1/2 text-muted"
-                  />
-                  <input
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Search films, ideas, people"
-                    className="h-7 w-full border-b border-border-subtle bg-transparent pl-5 text-[10px] text-foreground outline-none placeholder:text-muted focus:border-accent-hover"
-                  />
-                </label>
-                <span className="text-[9px] tracking-[0.14em] text-muted">
-                  {filteredPosts.length} NOTES
-                </span>
-              </div>
-            </div>
-
-            {filteredPosts.length > 0 ? (
-              <div>
-                {filteredPosts.map((post, index) => (
-                  <PostCard
-                    key={post.id}
-                    post={post}
-                    featured={index === 0}
-                    liked={likedPosts.includes(post.id)}
-                    saved={savedPosts.includes(post.id)}
-                    commentsOpen={openComments.includes(post.id)}
-                    onLike={() =>
-                      toggleNumber(post.id, likedPosts, setLikedPosts)
-                    }
-                    onSave={() =>
-                      toggleNumber(post.id, savedPosts, setSavedPosts)
-                    }
-                    onToggleComments={() =>
-                      toggleNumber(post.id, openComments, setOpenComments)
-                    }
-                    onAddComment={(comment) => {
-                      setPosts((current) =>
-                        current.map((item) =>
-                          item.id === post.id
-                            ? {
-                                ...item,
-                                comments: item.comments + 1,
-                                replies: [...(item.replies ?? []), comment],
-                              }
-                            : item,
-                        ),
-                      );
-                      setNotice("Your reply has been added.");
-                    }}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="border-b border-border-subtle py-16 text-center">
-                <p className="font-serif text-2xl text-secondary">
-                  Nothing in this frame yet.
-                </p>
-                <p className="mt-2 text-xs text-muted">
-                  Try another search or open up a new conversation.
-                </p>
-              </div>
-            )}
-          </div>
-        </section>
-
-        <section
-          id="creators"
-          aria-labelledby="creators-heading"
-          className="scroll-mt-32 border-y border-border-subtle bg-surface"
-        >
-          <div className="mx-auto max-w-[1240px] px-4 py-20 sm:px-7 sm:py-24 lg:px-10">
-            <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
-              <div className="max-w-2xl">
-                <p className="mb-4 text-[9px] tracking-[0.22em] text-muted">
-                  03 <span className="px-2 text-muted">/</span> PEOPLE BEHIND
-                  THE FRAME
-                </p>
-                <h2
-                  id="creators-heading"
-                  className="font-serif text-4xl leading-[1.08] tracking-[-0.04em] text-foreground sm:text-5xl"
-                >
-                  Good work is
-                  <br />
-                  <span className="italic text-secondary">never made alone.</span>
-                </h2>
-              </div>
-              <Link
-                href="/creators/stupidone"
-                className="border-b border-border pb-2 text-xs text-secondary transition hover:border-accent-hover hover:text-accent-foreground"
-              >
-                Stupid One <span className="px-1 text-muted">·</span> @stupidone
-                <span className="ml-3 text-accent-foreground">Watch videos →</span>
               </Link>
             </div>
 
-            <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
-              {creators.slice(0, 1).map((creator) => {
-                const isFollowing = followedCreators.includes(creator.name);
-                return (
-                  <article
-                    key={creator.name}
-                    className="cinematic-surface group relative isolate min-h-[430px] overflow-hidden bg-panel sm:min-h-[500px]"
-                  >
-                    <CreatorPortrait
-                      variant={creator.art}
-                      name={creator.name}
-                      className="absolute inset-0 z-0 h-full w-full transition-transform duration-700 group-hover:scale-[1.025]"
-                    />
-                    <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/90 via-black/10 to-black/5" />
-                    <div className="absolute left-5 top-5 z-20 text-[9px] tracking-[0.18em] text-inverse-secondary">
-                      CREATOR STUDY <span className="px-1">/</span> 001
-                    </div>
-                    <div className="absolute inset-x-0 bottom-0 z-20 p-6 sm:p-8">
-                      <p className="text-[10px] tracking-[0.16em] text-inverse-secondary">
-                        {creator.role.toUpperCase()} · {creator.location.toUpperCase()}
-                      </p>
-                      <h3 className="mt-2 font-serif text-3xl text-inverse sm:text-4xl">
-                        {creator.name}
-                      </h3>
-                      <p className="mt-2 max-w-sm text-xs leading-5 text-inverse-secondary">
-                        {creator.line}
-                      </p>
-                      <button
-                        type="button"
-                        aria-pressed={isFollowing}
-                        onClick={() => toggleFollow(creator.name)}
-                        className="mt-5 border-b border-border-strong pb-1.5 text-[11px] text-inverse transition hover:border-accent-hover"
-                      >
-                        {isFollowing
-                          ? "Following"
-                          : `Follow ${creator.name.split(" ")[0]}`}
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
-
-              <div className="flex flex-col justify-center">
-                <p className="mb-2 text-[9px] tracking-[0.18em] text-muted">
-                  PEOPLE TO KNOW
-                </p>
-                {creators.slice(1).map((creator, index) => {
-                  const isFollowing = followedCreators.includes(creator.name);
-                  return (
-                    <article
-                      key={creator.name}
-                      className="grid grid-cols-[76px_minmax(0,1fr)] items-center gap-4 border-t border-border-subtle py-5 sm:grid-cols-[92px_minmax(0,1fr)_auto] sm:gap-5"
-                    >
-                      <div className="relative aspect-[4/5] overflow-hidden bg-panel">
-                        <CreatorPortrait
-                          variant={creator.art}
-                          name={creator.name}
-                          className="h-full w-full"
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-[9px] tracking-[0.14em] text-muted">
-                          00{index + 2} <span className="px-1">/</span>{" "}
-                          {creator.role.toUpperCase()} ·{" "}
-                          {creator.location.toUpperCase()}
-                        </p>
-                        <h3 className="mt-1 font-serif text-xl text-foreground">
-                          {creator.name}
-                        </h3>
-                        <p className="mt-1 text-[11px] leading-5 text-muted">
-                          {creator.line}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        aria-pressed={isFollowing}
-                        onClick={() => toggleFollow(creator.name)}
-                        className="col-start-2 justify-self-start border-b border-border pb-1 text-[10px] text-secondary transition hover:border-accent-hover sm:col-start-auto sm:justify-self-end"
-                      >
-                        {isFollowing ? "Following" : "Follow"}
-                      </button>
-                    </article>
-                  );
-                })}
-                <Link
-                  href="/creators/stupidone"
-                  className="group mt-5 flex items-center gap-4 border border-border-subtle bg-panel p-4 transition hover:border-accent-hover"
-                  aria-label="View Stupid One creator profile"
-                >
-                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-border-strong font-serif text-lg text-accent-foreground">
-                    SO
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[9px] tracking-[0.14em] text-muted">
-                      YOUTUBE CREATOR
-                    </span>
-                    <span className="mt-1 block font-serif text-lg text-foreground transition group-hover:text-accent-foreground">
-                      Stupid One
-                    </span>
-                    <span className="mt-0.5 block text-[11px] text-secondary">
-                      @stupidone · Selected Shorts &amp; film breakdowns
-                    </span>
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="text-sm text-accent-foreground transition-transform group-hover:translate-x-1"
-                  >
-                    →
-                  </span>
-                </Link>
-                <p className="mt-5 text-[10px] leading-5 text-muted">
-                  Directors, editors, writers, and the people who make every
-                  frame matter.
-                </p>
-              </div>
-            </div>
+            <CreatorFeed />
           </div>
         </section>
+
+        <CreatorDiscovery />
 
         <section
           id="cinema"
@@ -1059,7 +404,7 @@ export default function Home() {
             <div className="grid gap-8 lg:grid-cols-[1.25fr_0.75fr]">
               <button
                 type="button"
-                onClick={() => exploreScene(scenes[0].search)}
+                onClick={exploreScene}
                 className="group text-left"
               >
                 <div className="cinematic-surface relative aspect-[1.22] overflow-hidden bg-panel sm:aspect-[1.55]">
@@ -1099,7 +444,7 @@ export default function Home() {
                   <button
                     key={scene.title}
                     type="button"
-                    onClick={() => exploreScene(scene.search)}
+                    onClick={exploreScene}
                     className="group grid grid-cols-[minmax(110px,0.85fr)_minmax(0,1.15fr)] gap-4 border-t border-border-subtle py-5 text-left sm:gap-5"
                   >
                     <div className="relative aspect-[1.2] overflow-hidden bg-panel">
@@ -1256,45 +601,10 @@ export default function Home() {
                   <span className="italic text-secondary">to return to.</span>
                 </h2>
                 <p className="mt-3 max-w-sm text-xs leading-5 text-muted">
-                  Save the conversations you want to keep close.
+                  Keep the creator work and conversations you want to revisit.
                 </p>
               </div>
-              <div className="border-t border-border-subtle">
-                {savedPosts.length ? (
-                  posts
-                    .filter((post) => savedPosts.includes(post.id))
-                    .map((post) => (
-                      <div
-                        key={post.id}
-                        className="flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle py-4"
-                      >
-                        <div>
-                          <p className="text-[8px] tracking-[0.16em] text-muted">
-                            {post.topic} <span className="px-1">/</span>{" "}
-                            {post.name}
-                          </p>
-                          <p className="mt-1 font-serif text-lg text-foreground">
-                            {post.title}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          aria-label={`Remove ${post.name}'s post from saved notes`}
-                          onClick={() =>
-                            toggleNumber(post.id, savedPosts, setSavedPosts)
-                          }
-                          className="text-[10px] text-muted transition hover:text-accent-foreground"
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    ))
-                ) : (
-                  <p className="py-5 text-xs text-muted">
-                    Nothing saved just yet. Bookmark a post that stays with you.
-                  </p>
-                )}
-              </div>
+              <CreatorSavedPosts />
             </div>
           </div>
         </section>
@@ -1315,74 +625,6 @@ export default function Home() {
           </p>
         </div>
       </footer>
-
-      {composerOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setComposerOpen(false);
-          }}
-        >
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="composer-heading"
-            className="w-full max-w-lg border border-border bg-surface p-5 shadow-2xl sm:p-7"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-[9px] tracking-[0.2em] text-muted">
-                  YOUR NOTEBOOK, OPEN
-                </p>
-                <h2
-                  id="composer-heading"
-                  className="mt-2 font-serif text-2xl text-foreground"
-                >
-                  Share a thought
-                </h2>
-              </div>
-              <button
-                type="button"
-                aria-label="Close composer"
-                onClick={() => setComposerOpen(false)}
-                className="p-2 text-muted hover:text-accent-foreground"
-              >
-                <Icon name="close" size={17} />
-              </button>
-            </div>
-            <form onSubmit={addPost}>
-              <label className="sr-only" htmlFor="post-draft">
-                What are you thinking about?
-              </label>
-              <textarea
-                id="post-draft"
-                autoFocus
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                maxLength={500}
-                rows={5}
-                placeholder="A scene you can’t stop thinking about, a question from set, something you learned..."
-                className="mt-5 w-full resize-none border border-border-subtle bg-background p-4 text-sm leading-6 text-foreground outline-none placeholder:text-muted focus:border-accent-hover"
-              />
-              <div className="mt-3 flex items-center justify-between gap-4">
-                <p className="text-[10px] text-muted">
-                  Good conversations start with curiosity.
-                </p>
-                <span className="text-[10px] text-muted">
-                  {draft.length}/500
-                </span>
-              </div>
-              <button
-                type="submit"
-                disabled={!draft.trim()}
-                className="mt-5 inline-flex items-center gap-2 border-b border-border-strong pb-2 text-xs text-foreground transition hover:border-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Share with the community <Icon name="arrow" size={14} />
-              </button>
-            </form>
-          </section>
-        </div>
-      )}
 
       {notice && (
         <div

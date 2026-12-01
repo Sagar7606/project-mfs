@@ -35,6 +35,23 @@ After configuring the environment, request `/api/supabase/health` to check the
 Supabase Auth endpoint. It performs no database reads or writes and returns only
 a generic connection status.
 
+## Creator community setup
+
+Apply `supabase/migrations/202612010001_creators_social.sql` to the Supabase
+project (for example, with the Supabase CLI after linking the project, or from
+the SQL Editor). It seeds the five featured creator records, creates the
+creator-follow, post, like, and comment tables, enables row-level security, and
+creates the public `creator-media` bucket with upload/delete policies scoped to
+each authenticated user's folder.
+
+Creator sign-in uses Supabase email magic links. Enable email OTP in the
+Supabase Auth provider settings, set the project's Site URL, and add
+`http://localhost:3000/auth/callback` plus the deployed
+`https://<your-domain>/auth/callback` to the allowed redirect URLs. Users can
+then follow creators, create one FELLAS creator profile, and publish original
+text, image, or video posts from `/creators/studio`. Client code uses only the
+publishable key; no service-role key is required.
+
 ## TMDB movie discovery
 
 Set `TMDB_API_READ_ACCESS_TOKEN` in the app-root `.env.local` file. This token is

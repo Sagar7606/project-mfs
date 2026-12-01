@@ -16,7 +16,9 @@ type SelectedVideo =
   | null;
 
 export function CreatorChannel({ creator }: { creator: YouTubeCreator }) {
-  const [selectedTab, setSelectedTab] = useState<CreatorTab>("shorts");
+  const [selectedTab, setSelectedTab] = useState<CreatorTab>(
+    creator.shorts.length > 0 ? "shorts" : "videos",
+  );
   const [selectedVideo, setSelectedVideo] = useState<SelectedVideo>(null);
 
   function openShort(index: number) {
@@ -46,22 +48,24 @@ export function CreatorChannel({ creator }: { creator: YouTubeCreator }) {
           aria-label={`${creator.name} videos`}
           className="mx-auto flex max-w-[1240px] gap-8 px-4 sm:px-7 lg:px-10"
         >
-          <button
-            id="creator-shorts-tab"
-            type="button"
-            role="tab"
-            aria-selected={selectedTab === "shorts"}
-            aria-controls="creator-shorts-panel"
-            tabIndex={selectedTab === "shorts" ? 0 : -1}
-            onClick={() => setSelectedTab("shorts")}
-            className={`border-b-2 py-4 text-xs transition ${
-              selectedTab === "shorts"
-                ? "border-accent text-accent-foreground"
-                : "border-transparent text-muted hover:text-foreground"
-            }`}
-          >
-            Shorts
-          </button>
+          {creator.shorts.length > 0 && (
+            <button
+              id="creator-shorts-tab"
+              type="button"
+              role="tab"
+              aria-selected={selectedTab === "shorts"}
+              aria-controls="creator-shorts-panel"
+              tabIndex={selectedTab === "shorts" ? 0 : -1}
+              onClick={() => setSelectedTab("shorts")}
+              className={`border-b-2 py-4 text-xs transition ${
+                selectedTab === "shorts"
+                  ? "border-accent text-accent-foreground"
+                  : "border-transparent text-muted hover:text-foreground"
+              }`}
+            >
+              Shorts
+            </button>
+          )}
           <button
             id="creator-videos-tab"
             type="button"

@@ -1,68 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
 import type { YouTubeCreator } from "@/lib/youtube/creators";
 import { CreatorChannel } from "./creator-channel";
-
-const FOLLOWED_CREATORS_KEY = "fellas-followed-youtube-creators";
-const FOLLOWED_CREATORS_CHANGE = "fellas-followed-creators-change";
-
-function readFollowedCreators() {
-  const value: unknown = JSON.parse(
-    localStorage.getItem(FOLLOWED_CREATORS_KEY) ?? "[]",
-  );
-  return Array.isArray(value)
-    ? value.filter((slug): slug is string => typeof slug === "string")
-    : [];
-}
-
-function subscribeToFollowedCreators(callback: () => void) {
-  window.addEventListener("storage", callback);
-  window.addEventListener(FOLLOWED_CREATORS_CHANGE, callback);
-  return () => {
-    window.removeEventListener("storage", callback);
-    window.removeEventListener(FOLLOWED_CREATORS_CHANGE, callback);
-  };
-}
-
-function getFollowStatus(slug: string) {
-  try {
-    return JSON.stringify({
-      following: readFollowedCreators().includes(slug),
-      storageError: false,
-    });
-  } catch {
-    return JSON.stringify({ following: false, storageError: true });
-  }
-}
+import { CreatorFollowButton } from "./creator-follow-button";
 
 export function CreatorProfile({ creator }: { creator: YouTubeCreator }) {
-  const [storageWriteError, setStorageWriteError] = useState(false);
-  const followStatus: { following: boolean; storageError: boolean } = JSON.parse(
-    useSyncExternalStore(
-      subscribeToFollowedCreators,
-      () => getFollowStatus(creator.slug),
-      () => JSON.stringify({ following: false, storageError: false }),
-    ),
-  );
-
-  function toggleFollowing() {
-    const nextFollowing = !followStatus.following;
-
-    try {
-      const current = readFollowedCreators().filter(
-        (slug) => slug !== creator.slug,
-      );
-      if (nextFollowing) current.push(creator.slug);
-      localStorage.setItem(FOLLOWED_CREATORS_KEY, JSON.stringify(current));
-      setStorageWriteError(false);
-      window.dispatchEvent(new Event(FOLLOWED_CREATORS_CHANGE));
-    } catch {
-      setStorageWriteError(true);
-    }
-  }
-
   return (
     <main className="min-h-screen">
       <section className="border-b border-border-subtle bg-surface">
@@ -75,11 +19,15 @@ export function CreatorProfile({ creator }: { creator: YouTubeCreator }) {
           </Link>
           <div className="mt-8 flex flex-wrap items-center gap-5 sm:gap-7">
             <div
-              role="img"
-              aria-label="Profile image placeholder for Stupid One"
-              className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-border-strong bg-panel font-serif text-2xl text-accent-foreground sm:h-24 sm:w-24"
+              className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border border-border-strong bg-panel sm:h-24 sm:w-24"
             >
-              SO
+              <Image
+                src={creator.avatarUrl}
+                alt={`${creator.name} profile`}
+                fill
+                sizes="96px"
+                className="object-cover"
+              />
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-[9px] tracking-[0.2em] text-muted">
@@ -92,20 +40,19 @@ export function CreatorProfile({ creator }: { creator: YouTubeCreator }) {
                 {creator.handle}
               </p>
             </div>
-            <button
-              type="button"
-              aria-pressed={followStatus.following}
-              onClick={toggleFollowing}
-              className="min-w-28 border border-border-strong px-5 py-3 text-[11px] text-foreground transition hover:border-accent-hover hover:text-accent-foreground"
-            >
-              {followStatus.following ? "Following" : "Follow"}
-            </button>
+            <CreatorFollowButton creatorSlug={creator.slug} />
           </div>
-          {(followStatus.storageError || storageWriteError) && (
-            <p role="status" className="mt-4 text-xs text-warning">
-              Follow status could not be saved in this browser.
-            </p>
-          )}
+          <p className="mt-5 max-w-2xl text-xs leading-6 text-secondary">
+            {creator.bio}
+          </p>
+          <a
+            href={creator.channelUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-4 inline-block text-[9px] tracking-[0.12em] text-muted underline decoration-border underline-offset-4 transition hover:text-accent-foreground"
+          >
+            CHANNEL · YOUTUBE
+          </a>
         </div>
       </section>
 
