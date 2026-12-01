@@ -3,7 +3,21 @@ import type { ReactNode } from "react";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 
-export function CinemaPageFrame({ children }: { children: ReactNode }) {
+type CinemaPageFrameProps = {
+  children: ReactNode;
+  attribution?: {
+    label: string;
+    href?: string;
+  };
+};
+
+export function CinemaPageFrame({
+  children,
+  attribution = {
+    label: "Movie data provided by TMDB",
+    href: "https://www.themoviedb.org/",
+  },
+}: CinemaPageFrameProps) {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border-subtle bg-background">
@@ -26,14 +40,18 @@ export function CinemaPageFrame({ children }: { children: ReactNode }) {
       <footer className="border-t border-border-subtle">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-4 px-4 py-7 text-[9px] tracking-[0.12em] text-muted sm:px-7 lg:px-10">
           <span>FELLAS · WHERE CINEMA PEOPLE BELONG.</span>
-          <a
-            href="https://www.themoviedb.org/"
-            target="_blank"
-            rel="noreferrer"
-            className="underline decoration-border underline-offset-4 hover:text-accent-foreground"
-          >
-            Movie data provided by TMDB
-          </a>
+          {attribution.href ? (
+            <a
+              href={attribution.href}
+              target="_blank"
+              rel="noreferrer"
+              className="underline decoration-border underline-offset-4 hover:text-accent-foreground"
+            >
+              {attribution.label}
+            </a>
+          ) : (
+            <span>{attribution.label}</span>
+          )}
         </div>
       </footer>
     </div>

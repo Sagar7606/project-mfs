@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import { CinematicImage } from "./components/cinematic-image";
 import { CreatorPortrait } from "./components/creator-portrait";
@@ -888,19 +889,28 @@ export default function Home() {
           className="scroll-mt-32 border-y border-border-subtle bg-surface"
         >
           <div className="mx-auto max-w-[1240px] px-4 py-20 sm:px-7 sm:py-24 lg:px-10">
-            <div className="mb-10 max-w-2xl">
-              <p className="mb-4 text-[9px] tracking-[0.22em] text-muted">
-                03 <span className="px-2 text-muted">/</span> PEOPLE BEHIND
-                THE FRAME
-              </p>
-              <h2
-                id="creators-heading"
-                className="font-serif text-4xl leading-[1.08] tracking-[-0.04em] text-foreground sm:text-5xl"
+            <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+              <div className="max-w-2xl">
+                <p className="mb-4 text-[9px] tracking-[0.22em] text-muted">
+                  03 <span className="px-2 text-muted">/</span> PEOPLE BEHIND
+                  THE FRAME
+                </p>
+                <h2
+                  id="creators-heading"
+                  className="font-serif text-4xl leading-[1.08] tracking-[-0.04em] text-foreground sm:text-5xl"
+                >
+                  Good work is
+                  <br />
+                  <span className="italic text-secondary">never made alone.</span>
+                </h2>
+              </div>
+              <Link
+                href="/creators/stupidone"
+                className="border-b border-border pb-2 text-xs text-secondary transition hover:border-accent-hover hover:text-accent-foreground"
               >
-                Good work is
-                <br />
-                <span className="italic text-secondary">never made alone.</span>
-              </h2>
+                Stupid One <span className="px-1 text-muted">·</span> @stupidone
+                <span className="ml-3 text-accent-foreground">Watch videos →</span>
+              </Link>
             </div>
 
             <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
@@ -987,6 +997,32 @@ export default function Home() {
                     </article>
                   );
                 })}
+                <Link
+                  href="/creators/stupidone"
+                  className="group mt-5 flex items-center gap-4 border border-border-subtle bg-panel p-4 transition hover:border-accent-hover"
+                  aria-label="View Stupid One creator profile"
+                >
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-border-strong font-serif text-lg text-accent-foreground">
+                    SO
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[9px] tracking-[0.14em] text-muted">
+                      YOUTUBE CREATOR
+                    </span>
+                    <span className="mt-1 block font-serif text-lg text-foreground transition group-hover:text-accent-foreground">
+                      Stupid One
+                    </span>
+                    <span className="mt-0.5 block text-[11px] text-secondary">
+                      @stupidone · Selected Shorts &amp; film breakdowns
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="text-sm text-accent-foreground transition-transform group-hover:translate-x-1"
+                  >
+                    →
+                  </span>
+                </Link>
                 <p className="mt-5 text-[10px] leading-5 text-muted">
                   Directors, editors, writers, and the people who make every
                   frame matter.
